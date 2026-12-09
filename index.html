@@ -38,7 +38,11 @@
 <body>
   <main>
     <h1>BrainDash</h1>
-    <p>Atoms and Elements</p>
+    <label for="quiz-picker">Choose a quiz</label>
+<select id="quiz-picker">
+  <option value="science">Atoms and Elements</option>
+  <option value="trivia">Trivia and Riddles</option>
+</select>
     <button id="start">Play Solo</button>
 
     <section id="round" hidden>
@@ -51,11 +55,20 @@
   </main>
 
   <script>
-    const quiz = [
-      { text: "Which particle has a negative charge?", options: ["Proton", "Electron", "Neutron"], answer: "Electron" },
-      { text: "What's in the centre of an atom?", options: ["The nucleus", "An electron", "An orbit"], answer: "The nucleus" },
-      { text: "An atom has 11 protons and 12 neutrons. What's its mass number?", options: ["11", "12", "23"], answer: "23" }
-    ];
+    const quizzes = {
+  science: [
+    { text: "Which particle has a negative charge?", options: ["Proton", "Electron", "Neutron"], answer: "Electron" },
+    { text: "What's in the centre of an atom?", options: ["The nucleus", "An electron", "An orbit"], answer: "The nucleus" },
+    { text: "An atom has 11 protons and 12 neutrons. What's its mass number?", options: ["11", "12", "23"], answer: "23" }
+  ],
+  trivia: [
+    { text: "What gets wetter the more it dries?", options: ["A towel", "An umbrella", "A mirror"], answer: "A towel" },
+    { text: "How many sides do two hexagons have altogether?", options: ["6", "10", "12"], answer: "12" },
+    { text: "What has a neck but no head?", options: ["A spoon", "A bottle", "A pillow"], answer: "A bottle" }
+  ]
+};
+
+let quiz;
 
     const get = id => document.getElementById(id);
     let current, score, deadline, countdown, answered;
@@ -119,6 +132,7 @@
     };
 
     get("next").onclick = () => {
+      quiz = quizzes[get("quiz-picker").value];  
       current++;
       if (current < quiz.length) {
         showQuestion();
