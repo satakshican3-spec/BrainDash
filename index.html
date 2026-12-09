@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BrainDash</title>
+  <style>
+    body {
+      margin: 0;
+      background: #17132e;
+      color: white;
+      font: 1rem system-ui, sans-serif;
+    }
+    main {
+      max-width: 30rem;
+      margin: 2rem auto;
+      padding: 1.25rem;
+    }
+    button {
+      display: block;
+      width: 100%;
+      min-height: 3rem;
+      margin: .65rem 0;
+      padding: .75rem;
+      border: 0;
+      border-radius: .8rem;
+      background: #d9caff;
+      color: #17132e;
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .65; cursor: default; }
+    button[hidden] { display: none; }
+    #timer { color: #ddfb94; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>BrainDash</h1>
+    <p>Atoms and Elements</p>
+    <button id="start">Play Solo</button>
+
+    <section id="round" hidden>
+      <p id="timer" role="timer"></p>
+      <h2 id="question" tabindex="-1"></h2>
+      <div id="answers"></div>
+      <p id="feedback" role="status"></p>
+      <button id="next" hidden>Next question</button>
+    </section>
+  </main>
+
+  <script>
+    const quiz = [
+      { text: "Which particle has a negative charge?", options: ["Proton", "Electron", "Neutron"], answer: "Electron" },
+      { text: "What's in the centre of an atom?", options: ["The nucleus", "An electron", "An orbit"], answer: "The nucleus" },
+      { text: "An atom has 11 protons and 12 neutrons. What's its mass number?", options: ["11", "12", "23"], answer: "23" }
+    ];
+
+    const get = id => document.getElementById(id);
+    let current, score, deadline, countdown, answered;
+
+    function showQuestion() {
+      const item = quiz[current];
+      answered = false;
+      get("feedback").textContent = "";
+      get("next").hidden = true;
+      get("question").textContent = item.text;
+      get("answers").replaceChildren();
+
+      for (const option of item.options) {
+        const button = document.createElement("button");
+        button.textContent = option;
+        button.onclick = () => finishQuestion(option);
+        get("answers").append(button);
+      }
+
+      deadline = Date.now() + 50_000;
+      updateTimer();
+      countdown = setInterval(updateTimer, 200);
+      get("question").focus();
+    }
+
+    function updateTimer() {
+      const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      get("timer").textContent = seconds + " seconds left";
+      if (seconds === 0) finishQuestion();
+    }
+
+    function finishQuestion(choice) {
+      if (answered) return;
+      answered = true;
+      clearInterval(countdown);
+
+      const correct = quiz[current].answer;
+      const expired = Date.now() >= deadline;
+      if (expired) get("timer").textContent = "0 seconds left";
+
+      if (!expired && choice === correct) {
+        score++;
+        get("feedback").textContent = "Correct!";
+      } else {
+        get("feedback").textContent =
+          (expired ? "Time’s up! " : "Good try! ") + "The answer is " + correct + ".";
+      }
+
+      for (const button of get("answers").children) button.disabled = true;
+      get("next").textContent = current === quiz.length - 1 ? "See score" : "Next question";
+      get("next").hidden = false;
+      get("next").focus();
+    }
+
+    get("start").onclick = () => {
+      current = 0;
+      score = 0;
+      get("start").hidden = true;
+      get("round").hidden = false;
+      showQuestion();
+    };
+
+    get("next").onclick = () => {
+      current++;
+      if (current < quiz.length) {
+        showQuestion();
+      } else {
+        get("timer").textContent = "";
+        get("question").textContent = "Score: " + score + " out of " + quiz.length;
+        get("answers").replaceChildren();
+        get("feedback").textContent = "";
+        get("next").hidden = true;
+        get("start").textContent = "Play again";
+        get("start").hidden = false;
+        get("question").focus();
+      }
+    };
+  </script>
+</body>
+</html>
